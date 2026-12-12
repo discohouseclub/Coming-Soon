@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMING SOON</title>
+<meta name="description" content="Disco House Club is coming soon.">
+<meta name="theme-color" content="#0b0708">
+<meta property="og:title" content="Disco House Club: coming soon">
+<meta property="og:description" content="Disco House Club is coming soon.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0708;--ink:#f5f5f5;--pink:#e8197f;--dim:rgba(245,245,245,.72);--logo-w:min(74vw,520px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* background: the artwork drifts round a small circle and comes back to where it started, so the loop never jumps */
+.bg{position:fixed;inset:-10%;background:url(images/coming-soon-bg.png) center/cover no-repeat;animation:orbit 26s ease-in-out infinite;will-change:transform}
+@keyframes orbit{
+  0%  {transform:translate3d(0,0,0) scale(1.06)}
+  25% {transform:translate3d(3%,-2.5%,0) scale(1.1)}
+  50% {transform:translate3d(0,-4%,0) scale(1.06)}
+  75% {transform:translate3d(-3%,-2.5%,0) scale(1.1)}
+  100%{transform:translate3d(0,0,0) scale(1.06)}
+}
+/* a second, soft pink light that circles the other way */
+.glow{position:fixed;width:70vmax;height:70vmax;left:50%;top:50%;margin:-35vmax 0 0 -35vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(232,25,127,.35),rgba(232,25,127,0) 70%);filter:blur(30px);animation:circle 18s linear infinite;pointer-events:none}
+@keyframes circle{
+  from{transform:translate3d(-22vmax,0,0)}
+  25%{transform:translate3d(0,-22vmax,0)}
+  50%{transform:translate3d(22vmax,0,0)}
+  75%{transform:translate3d(0,22vmax,0)}
+  to{transform:translate3d(-22vmax,0,0)}
+}
+/* a soft darkening so the logo always reads */
+.shade{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(11,7,8,.6),rgba(11,7,8,.12) 72%);pointer-events:none}
+
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+
+/* the logo floats gently, and a sheen of light sweeps across it, both looping */
+.mark{position:relative;width:var(--logo-w);margin:0 auto;aspect-ratio:581/188;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both,float 6s ease-in-out 1.2s infinite}
+.mark img{display:block;width:100%;height:auto}
+.sheen{position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;background-position:130% 0;-webkit-mask:url(images/logo-disco.png) center/100% 100% no-repeat;mask:url(images/logo-disco.png) center/100% 100% no-repeat;animation:sheen 4.8s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{
+  0%{background-position:130% 0}
+  60%,100%{background-position:-30% 0}
+}
+@keyframes float{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-8px,0)}
+}
+
+.soon{margin:clamp(18px,3.4vh,26px) 0 0;font-size:clamp(1.3rem,3.1vw,2rem);font-weight:500;line-height:1;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 24px rgba(232,25,127,.45);margin-right:-.42em;text-align:center;animation:rise 1.2s .3s cubic-bezier(.2,.7,.2,1) both}
+
+/* sound toggle, centred under the coming soon line */
+.sound{margin-top:clamp(36px,6.5vh,50px);animation:rise 1.2s .6s cubic-bezier(.2,.7,.2,1) backwards;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:8px;color:var(--ink);font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:.6rem 1rem;cursor:pointer;transition:background .25s,border-color .25s}
+.sound:hover,.sound:focus-visible{background:rgba(232,25,127,.18);border-color:var(--pink);outline:none}
+
+@keyframes rise{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .bg,.glow,.sheen,.mark,.soon,.sound{animation:none}
+  .sheen{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<main>
+  <div class="mark">
+    <img src="images/logo-disco.png" alt="Disco House Club">
+    <div class="sheen" aria-hidden="true"></div>
+  </div>
+  <p class="soon">Coming soon</p>
+  <button class="sound" id="sound" type="button" aria-pressed="false">Sound on</button>
+</main>
+
+<script>
+/* background radio. The station streams live, so it plays through a normal audio element at a low volume.
+   It tries to start as soon as the page opens. Browsers block sound until the visitor interacts with the page,
+   so if it is blocked it starts on the first click, key press or tap. The button turns it on and off. */
+(function () {
+  var STREAM = 'https://usa3.fastcast4u.com/proxy/foenemradio?mp=/stream';
+  var VOLUME = 0.2;
+  var btn = document.getElementById('sound');
+  var audio = new Audio();
+  audio.src = STREAM;
+  audio.volume = VOLUME;
+  audio.preload = 'auto';
+  var playing = false, userPaused = false;
+
+  function show() {
+    btn.textContent = playing ? 'Sound off' : 'Sound on';
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+  function play() {
+    if (playing) return;
+    var p = audio.play();
+    if (p && p.then) {
+      p.then(function () { playing = true; show(); }, function () { playing = false; show(); });
+    }
+  }
+  function pause() {
+    audio.pause();
+    playing = false;
+    show();
+  }
+
+  btn.addEventListener('click', function () {
+    if (playing) { userPaused = true; pause(); }
+    else { userPaused = false; play(); }
+  });
+  function onGesture(e) {
+    if (e.target === btn || userPaused || playing) return;
+    play();
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, onGesture, { passive: true });
+  });
+
+  play();
+})();
+</script>
+</body>
+</html>
